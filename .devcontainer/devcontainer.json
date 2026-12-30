@@ -1,0 +1,9 @@
+{
+  "name": "伊瑟兰 · EP01 灰港",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24-bookworm",
+  "postCreateCommand": ["npm", "--prefix", "EP01灰港", "ci", "--ignore-scripts", "--no-audit", "--no-fund"],
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": { "label": "EP01 灰港", "onAutoForward": "notify" }
+  }
+}
