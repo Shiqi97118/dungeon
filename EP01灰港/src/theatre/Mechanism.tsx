@@ -59,6 +59,8 @@ export default function Mechanism({ game, path, board, update, finish, paused }:
   const [demo, setDemo] = useState<number | null>(null)
   const [showSeal, setShowSeal] = useState(false)
   const { v, selected, misses, turns } = board
+  // Keep the physical direction when the pointer passes twelve or the last tick.
+  const [rotation, turn] = useState(v)
   const done = solved(game, board)
   const [instruction, tip, success] = rules[game]
   const active = demo !== null && demo % 2 === 0 ? tune[demo / 2] : -1
@@ -71,6 +73,8 @@ export default function Mechanism({ game, path, board, update, finish, paused }:
   const act = (n: number) => {
     if (done || demo !== null) return
     const next = move(game, board, n)
+    if (game === 'winch') turn(([x]) => [x + (n === 0 ? 3 : -2)])
+    if (game === 'dial') turn(a => a.map((x, i) => i === Math.floor(n / 2) ? x + (n % 2 ? 1 : -1) : x))
     if (game === 'tune') note(n)
     else if (game === 'lamps') bell(next.v[n] ? 392 : 164, 0.35)
     else tap()
@@ -89,7 +93,7 @@ export default function Mechanism({ game, path, board, update, finish, paused }:
             <Lantern lit={!!n} /><span>{['I','II','III','IV','V','VI','VII'][i]}</span>
           </button>)}</div>}
         {game === 'winch' && <>
-          <Disc gear v={v}/>
+          <Disc gear v={rotation}/>
           <div className="readout">红标位于 {v[0] || 12} 点</div>
           <div className="machine-controls"><button onClick={() => act(1)}>逆转两齿</button><button onClick={() => act(0)}>顺转三齿</button></div>
         </>}
@@ -122,7 +126,7 @@ export default function Mechanism({ game, path, board, update, finish, paused }:
           <div className="readout" aria-live="polite">水流经过 {wet.length} / 9 节</div>
         </>}
         {game === 'dial' && <>
-          <Disc gear={false} v={v}/>
+          <Disc gear={false} v={rotation}/>
           <div className="machine-controls rings">{['船期','粮价'].map((kind,i) => <div key={kind}>
             <button aria-label={kind+'减少'} onClick={()=>act(i*2)}>−</button>
             <span>{kind} {v[i]}{i ? '成' : '天'}</span>
@@ -133,7 +137,7 @@ export default function Mechanism({ game, path, board, update, finish, paused }:
       {done ? <button className="foil red" onClick={() => finish(false)}>机关已解 <Icon name="next" /></button> :
         assist ? <div className="machine-controls"><button onClick={() => setAssist(false)}>继续尝试</button><button onClick={() => finish(true)}>请同伴帮忙</button></div> :
         <div className="machine-tools">
-          <button onClick={() => { setDemo(null); setShowSeal(false); update(startBoard(game, path)) }} disabled={!turns && demo === null}>重置</button>
+          <button onClick={() => { setDemo(null); setShowSeal(false); const fresh = startBoard(game, path); turn(fresh.v); update(fresh) }} disabled={!turns && demo === null}>重置</button>
           <button onClick={() => setHint(!hint)}>{hint ? '看规则' : '看提示'}</button>
           <button onClick={() => { setDemo(null); setAssist(true) }}>求助</button>
         </div>}

@@ -145,7 +145,11 @@ export default function Theatre() {
   const handleKey = useEffectEvent((e: KeyboardEvent) => {
     if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || modal || e.target instanceof HTMLInputElement) return
     activate()
-    if (e.key === 'Escape') { if (run) open('menu'); return }
+    if (e.key === 'Escape' && run) {
+      e.preventDefault()
+      open('menu')
+      return
+    }
     if ((e.key === ' ' || e.key === 'Enter') && e.target instanceof HTMLButtonElement) return
     if (phase === 'read' || phase === 'curtain') {
       if (['ArrowRight','Enter',' '].includes(e.key)) { e.preventDefault(); advance() }
