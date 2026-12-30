@@ -1,23 +1,52 @@
 # EP01 灰港 · 潮井之下
 
-- [下载离线试玩包](https://github.com/Shiqi97118/dungeon/archive/refs/heads/play/ep01.zip)，完整解压，保留同级目录，打开 `EP01灰港.html`。
-- 点画面继续，或用左右方向键翻页。遇到选择时，键盘数字 1 至 4 对应从上到下的选项。按 Esc 打开菜单。听音时可看同步亮起的铃。
-- 自动存档保存在当前浏览器。无痕窗口、清除网站数据、换浏览器或移动离线文件都可能使进度无法继续。回溯会改变本轮经历，图鉴不清空。
-- 第一次通关自动选中一次续章记录。以后换结局，需要主动确认替换。可将选择存为 JSON，自行保留。文件仅描述本章结果，无法导入恢复整局进度。后续章节尚未制作。
+**[下载单机完整版](https://github.com/Shiqi97118/dungeon/archive/refs/heads/play/ep01.zip)**
+
+将压缩包完整解压，再用浏览器打开 `EP01灰港.html`。请让它与 `art`、`audio` 文件夹留在一起。游戏在本机运行，无需联网或登录。
+
+## 开始调查
+
+点画面或按右方向键翻页。遇到抉择可按数字键。按 Esc 打开菜单。地图上的地点和旁边的文字都能选。决定行动前，先看清那条路通向哪里。
+
+现场有四处标记，可按任意顺序查看。查完三处主证，就能核证。余下一处是旁证，可能让你多问一句话、再见一个人。点有勾的编号可重读物证。到了核证页，仍能点“回现场”补查。
+
+核证先选证物，再作判断。再点一次能取回选中的物证。“给我提示”先提供思路，再点可标明物证。最后一次需要把三件东西按先后顺序排列。六道机关另有提示与求助，听音时可看亮起的铃。
+
+**手记**分物证、人物、核证和对白四页，只显示这轮已经见过的内容。**路线**可以回到分歧处，重新选择。图鉴保留以往解锁的物证、画面、亲手完成的机关与终幕。回看终幕不会替换正在玩的进度。
+
+## 存档
+
+| 操作 | 保存的内容 |
+| --- | --- |
+| 继续故事 | 浏览器自动保存的当前页、调查、核证或机关进度 |
+| 本机存档 → 导出当前存档 | 这次行程、图鉴、回放和已经选定的续章记录 |
+| 本机存档 → 读入存档文件 | 确认后替换行程、合并收藏，保留本机既有续章选择 |
+| 结局页 → 保存续章记录 | 只带走一次通关的选择和线索，留给后续故事 |
+
+移动游戏文件、清除浏览器数据或更换设备之前，先导出本机存档。无痕窗口关闭后可能丢失自动进度。短版存档可以继续，想玩扩充剧情时选择“开始完整版”。从头开始会替换当下行程，保留收藏。首个结局自动成为续章记录，以后要改选需确认。
+
+## 一轮的规模
+
+从 11 条示例路线算得，每条有 281 到 330 页正文、17 到 21 次剧情选择、18 到 24 个现场调查点、8 次核证和 4 到 6 道机关。每次只能走一条中段主线，白砾短访和灰港家访二选一。
+
+时间为阅读模型估算，尚无真人首轮计时。常规约 49 到 59 分钟，快速约 34 到 40 分钟，逐项细看约 67 到 80 分钟。常规假设每分钟 330 字，不计标点，正文每页另留 1.25 秒看画和翻页，选择、查看标记、核证和机关每次分别留 11、4、60 和 65 秒，终幕完整播放。手记重读、回溯及第二轮另计。可用 `node --experimental-strip-types tools/reading-time.mjs` 复算。
 
 ## 开发与验证
 
-Node.js 24，进入本目录运行 `npm ci`、`npm test`、`npm run build`。不需要密钥。开发预览用 `npm run dev`，本地查看网页产物用 `npm run preview`。
+Node.js 24，进入本目录运行 `npm ci`、`npm test`、`npm run build`。开发预览用 `npm run dev`，本地查看网页产物用 `npm run preview`。
 
 | 文件 | 用途 |
 | --- | --- |
-| `src/theatre/story.ts` | 分场、对白、选项、物证与结局提示 |
-| `src/theatre/state.ts` | 根据本轮路径判定进度、回溯与永久收藏 |
-| `src/theatre/Mechanism.tsx`、`trials.ts` | 六道机关和求助规则 |
-| `src/theatre/epilogue.ts`、`After.tsx` | 终幕分镜、回信和续章记录 |
-| `tests/engine.test.mjs` | 机关解法、剧情遍历、回溯隔离、存档和美术覆盖 |
+| `src/theatre/casebook.ts` | 完整版分场入口、物证目录和短版兼容 |
+| `harbour.ts`、`leads.ts`、`returns.ts`、`tide.ts`、`outcomes.ts` | 从抵港、分线、回访到结案 |
+| `sites.ts`、`theories.ts`、`Investigation.tsx` | 现场坐标、核证条件、提示及结论 |
+| `state.ts`、`saves.ts`、`Transfer.tsx` | 本轮事实、回溯、收藏、存档迁移 |
+| `people.ts`、`Album.tsx` | 人物手记、证据与回放 |
+| `story.ts`、`trials.ts`、`Mechanism.tsx` | 共用剧情、短版路线和六种机关 |
+| `epilogue.ts`、`After.tsx` | 终幕分镜、回信和续章记录 |
+| `tests/` | 完整版代表路线、证物排列、存档、机关和旧版回归测试 |
 | `tools/portable.mjs` | 从正式构建生成两种离线入口 |
 
-`dist/index.html` 用于静态服务器。GitHub 的 `play/ep01` 分支只需 `dist/EP01灰港.html`、`dist/NOTICES.txt`、`dist/art/` 与 `dist/audio/`，去掉 `dist/` 前缀。单文件版本 `离线试玩/EP01灰港.html` 已内嵌媒体和字体，无需其他目录。
+`dist/index.html` 用于静态服务器。`play/ep01` 只发布 `dist/EP01灰港.html`、`dist/NOTICES.txt`、`dist/art/` 与 `dist/audio/`，去掉 `dist/` 前缀。单文件 `离线试玩/EP01灰港.html` 已内嵌媒体和字体。
 
-插画来自伊瑟兰原项目与本章新作，新增画面和器乐配乐由 AI 辅助制作。中文字体为 Noto Serif SC 2.003 的重命名子集，许可见 [OFL](public/fonts/OFL.txt)。替换文字后如需重做字体，安装 fonttools、brotli 后运行 `python3 tools/subset-font.py /path/to/NotoSerifSC-VF.ttf`。
+插画来自伊瑟兰原项目与本章新作。新增画面和器乐配乐由 AI 辅助制作。中文字体为 Noto Serif SC 2.003 的重命名子集，许可见 [OFL](public/fonts/OFL.txt)。替换文字后如需重做字体，安装 fonttools、brotli 后运行 `python3 tools/subset-font.py /path/to/NotoSerifSC-VF.ttf`。

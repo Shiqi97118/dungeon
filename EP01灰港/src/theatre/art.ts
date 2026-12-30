@@ -5,12 +5,21 @@ const pairs: Record<string, [string, string]> = {
   cylinder: ['child', 'cylinder'], ink: ['wrist', 'ink'], quiet: ['shadow', 'wheat'],
   road: ['road', 'borin'],
 }
-const paintings = Object.entries(pairs).flatMap(([filename, halves]) =>
+const casePairs: Record<string,[string,string]> = {
+  keepers:['nella','marta'], contraband:['brassPan','velvet'], apothecary:['drum','spool'],
+  engraver:['type','paper'], watch:['ringer','model'], sale:['cinder','laugh'], stream:['foam','valves'],
+  dispatch:['dispatch','belfry'], futures:['banquet','outlook'], memory:['memory','knock'], voyage:['stagecoach','bakery'],
+}
+const landscapes = ['chart','scale','ward','press','court','lot','races','workshop','flat','mount']
+const paintings = Object.entries({...pairs,...casePairs}).flatMap(([filename, halves]) =>
   halves.map((name, side) => ({ name, side, path: 'art/theatre/' + filename + '.jpg' })))
 
-export const pictures = [...paintings.map(a => a.name), 'GEN-01', 'GEN-02', 'GH-01', 'GH-02', 'GH-03',
+// The original release remains a valid save and has its own complete collection.
+export const pictures = [...Object.values(pairs).flat(), 'GEN-01', 'GEN-02', 'GH-01', 'GH-02', 'GH-03',
   'GH-04', 'GH-05', 'GH-06', 'GH-07', 'GH-E1', 'GH-E2', 'GH-E3', 'KV-01', 'P-EVELYN', 'P-LUDO', 'WP-00']
+export const gallery = [...pictures,...landscapes,...Object.values(casePairs).flat()]
 export function painting(name: string) {
+  if (landscapes.includes(name)) return { name, side:-1, path:'art/theatre/' + name + '.jpg' }
   return paintings.find(a => a.name === name) ?? {
     name, side: -1, path: name === 'front' ? 'art/theatre/front.jpg' : 'art/story/' + name + '.jpg',
   }

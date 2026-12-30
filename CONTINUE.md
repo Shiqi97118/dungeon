@@ -1,11 +1,13 @@
 # 接续 · 伊瑟兰
 
-当前只做 EP01《灰港》。主仓库 [Shiqi97118/dungeon](https://github.com/Shiqi97118/dungeon)，开发分支 [ep01/grayport](https://github.com/Shiqi97118/dungeon/tree/ep01/grayport)。旧版存档分支 `archive/grayport-classic-18c3f77`。旧试玩服务已停用，新版无需登录和后端。
+主仓库 [Shiqi97118/dungeon](https://github.com/Shiqi97118/dungeon)，开发分支 [ep01/grayport](https://github.com/Shiqi97118/dungeon/tree/ep01/grayport)。旧版存档分支 `archive/grayport-classic-18c3f77`。旧试玩服务已停用。
 
-开工先核对远端分支、未提交改动和[系列索引](docs/系列索引.md)。入口规则见 [AGENTS.md](AGENTS.md)。进度见[当日记录](修改日志/26-12-31.md)。后续七个地区暂不展开。
+开工先读 [AGENTS.md](AGENTS.md)、项目核心准则、README、接续和修改日志，核对远端分支、未提交改动和[系列索引](docs/系列索引.md)。当前仅完成 EP01《灰港》，其他七章保留设定，按地区单开。
 
-## EP01 首个可玩版本
+## 1.0 · 单机完整版
 
-- [试玩包](https://github.com/Shiqi97118/dungeon/archive/refs/heads/play/ep01.zip)完整解压后，打开 `EP01灰港.html`。在浏览器中运行，不需要旧版服务。源码、验证和离线构建说明在 [EP01灰港](EP01灰港/README.md)。
-- 第一章主线已可从序幕进入六个结局，持有借据时可选择在灰港等潮或往返白砾。玩家的本轮路径和已选的续章记录分开存放。
-- 下一轮优先依据玩家的首轮体验调整时长、线索可读性、机关难度与画面。借据作为系列线索是一版创作方案。后续章节的主角是否固定、哪些记录要兑现、如何读取前章文件，均未定稿。
+- [离线包](https://github.com/Shiqi97118/dungeon/archive/refs/heads/play/ep01.zip)完整解压后打开 `EP01灰港.html`。本机运行，无需登录和后端。源码、验证和离线构建说明见 [EP01灰港](EP01灰港/README.md)。
+- 本章有九处现场和六个结局。一轮走六处现场，核对八次证据，回访一至两位证人。中段从议会、拍卖行、钟楼中三选一，候潮期间可选择短访白砾或留在灰港走访费恩家。
+- 兼容短版开局 `rain`，完整版从 `arrival` 开始。修改分支须考虑旧档路径和图鉴，避免复用已有 ID 改变证物含义。玩家的浏览器自动存档、导出的整局存档和最终选定的续章结果用途各不相同。
+- 当前时长来自脚本模型。下一次评估以未看攻略的真人首轮时间为准，留意找证据时有没有误以为还能去第二条主线，核证出错后能否自己找到原因。制作下一章前再决定主角是否固定、前章记录如何读取和哪些伏笔兑现。
+- [当日进度](修改日志/26-12-31.md)

@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { Art, Icon } from './Decor.tsx'
-import { pictures } from './art.ts'
-import { acts, endings, items, names, type Trial } from './story.ts'
+import { gallery as pictures } from './art.ts'
+import { people } from './people.ts'
+import { exhibits } from './casebook.ts'
+import { theories } from './theories.ts'
+import { acts, endings, items as classic, names, type Trial } from './story.ts'
 import { evidence, history, type Run, type Shelf } from './state.ts'
 import { inheritance } from './epilogue.ts'
 
@@ -33,10 +36,11 @@ export function Itinerary({ run, go }: { run: Run, go: (at: number, page: number
         const active = i === visited.length - 1
         const option = Array.isArray(s.next) && s.next.find(([id]) => id === run.path[i+1])
         if (!option && !active) return null
+        if (s.field && visited[i-1]?.item && !active) return null
         return <li key={i}>
           <button disabled={active} onClick={() => select(i)}>
             <i>{active ? '现在' : '0' + (s.act + 1)}</i>
-            <span><strong>{s.place}</strong><small>{option ? option[1] : acts[s.act]}</small></span>
+            <span><strong>{s.place}</strong><small>{s.field ? '现场调查 · '+s.pages[0][2] : option ? option[1] : acts[s.act]}</small></span>
             {option && <Icon name="start"/>}
           </button>
         </li>
@@ -46,23 +50,37 @@ export function Itinerary({ run, go }: { run: Run, go: (at: number, page: number
 }
 
 export function Notes({ run }: { run: Run }) {
-  const [dialogue, show] = useState(false)
+  const [tab, show] = useState('物证')
   const found = evidence(run)
+  const visited = history(run)
+  const profiles = people(run,visited)
+  const items = run.path[0]==='rain' ? classic : exhibits
+  const verified = visited.slice(0,-1).flatMap(s=>s.theory?[theories[s.theory]]:[]).reverse()
+  const tabs:Record<string,number>={'物证':found.length,'人物':profiles.length,'核证':verified.length,'对白':0}
   return <>
     <h2>随身手记</h2>
-    <nav className="tabs">
-      <button aria-pressed={!dialogue} onClick={() => show(false)}>本次物证 · {found.length}</button>
-      <button aria-pressed={dialogue} onClick={() => show(true)}>对白记录</button>
+    <nav className="tabs journal-tabs">
+      {Object.entries(tabs).map(([name,n])=><button key={name} aria-pressed={tab===name} onClick={()=>show(name)}>
+        {name}{n>0 ? ' '+n : ''}</button>)}
     </nav>
-    {dialogue ? <div className="transcript">
-      {history(run).map((s, i) => <section key={i}>
+    {tab==='对白' && <div className="transcript">
+      {visited.map((s,i)=>s.field||s.theory||s.chart?null:<section key={i}>
         <h3>{s.place}</h3>{s.pages.slice(0, i === run.path.length-1 ? run.page+1 : undefined).map(([,who,line], j) =>
           <p key={j}><b>{who}</b>{line}</p>)}
       </section>).reverse()}
-    </div> : found.length ? <div className="evidence">{found.reverse().map(key => <article key={key}>
+    </div>}
+    {tab==='物证' && (found.length ? <div className="evidence">{found.reverse().map(key => <article key={key}>
       <div><Art id={items[key][1]} /></div>
       <section><h3>{items[key][0]}</h3><p>{items[key][2]}</p></section>
-    </article>)}</div> : <p className="aside">手记还是空的。留意身边的人交给你的东西。</p>}
+    </article>)}</div> : <p className="aside">手记还是空的。留意身边的人交给你的东西。</p>)}
+    {tab==='人物' && (profiles.length ? <div className="evidence profiles">{profiles.map(([who,art,note])=>
+      <article key={who}><div><Art id={art}/></div><section><h3>{who}</h3><p>{note}</p></section></article>
+    )}</div> : <p className="aside">遇见的人与他们的证言会记在这里。</p>)}
+    {tab==='核证' && (verified.length ? <div className="evidence findings">{verified.map(q=>
+      <article key={q.title}><div><Art id={q.image}/></div><section><h3>{q.title}</h3>
+        <small>{q.answer.map(k=>items[k][0]).join(q.ordered?' → ':' ＋ ')}</small>
+        <p>{q.options[q.correct][0]}</p>
+      </section></article>)}</div> : <p className="aside">查完第一处现场，核实过的推断会记在这里。</p>)}
   </>
 }
 
@@ -71,6 +89,7 @@ export function Album({ shelf, replay, firstTab = '结局' }: AlbumProps) {
   const [tab, change] = useState(firstTab)
   const [view, focus] = useState<{ art: string, caption?: string, detail?: string }>()
   const { collection, plates, solved, reels, carry } = shelf
+  const items = exhibits
   const counts: Record<string, [number, number]> = {
     结局: [Object.keys(reels).length, Object.keys(endings).length],
     物证: [collection.length, Object.keys(items).length],

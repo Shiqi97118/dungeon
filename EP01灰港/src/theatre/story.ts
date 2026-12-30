@@ -14,6 +14,9 @@ export type Scene = {
   next?: string | Choice[]
   item?: string
   game?: Trial
+  field?: string
+  theory?: string
+  chart?: boolean
   curtain?: string
 }
 export const items: Record<string, [string, string, string]> = {
@@ -284,10 +287,10 @@ export function sceneFor(id: string, path: string[]): Scene {
 }
 
 export const endings: Record<string, [string, string, string]> = {
-  publish: ['满城皆闻', 'crowd', '让灰港每个人听见那一页账。'],
-  register: ['自己的名字', 'agatha', '低潮街有人想知道，是谁在替他们付印费。'],
+  publish: ['满城皆闻', 'crowd', '从议会或银舌回来的路，能通到报时钟。'],
+  register: ['自己的名字', 'agatha', '去议会，为低潮街的家属保留选择的余地。'],
   deal: ['第十二席', 'cedric', '银舌手里还有一张多出来的请柬。'],
-  break: ['止潮', 'GH-E3', '有些机器，只有一劳永逸地关掉。'],
-  oracle: ['预言家', 'GH-E2', '井也可以只说给一个人听。'],
-  returning: ['留给你的那一拍', 'hearth', '在低潮街学会一首歌，带一位知道下句的人下井。'],
+  break: ['止潮', 'GH-E3', '先去旧钟楼，想想怎样永远关掉它。'],
+  oracle: ['预言家', 'GH-E2', '旧钟楼下，井也可以只说给一个人听。'],
+  returning: ['留给你的那一拍', 'hearth', '去旧钟楼前学会一首歌，带知道下句的人下井。'],
 }

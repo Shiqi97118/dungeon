@@ -3,6 +3,48 @@ import { asset } from './art.ts'
 let score: HTMLAudioElement | undefined
 let ctx: AudioContext | undefined
 let muted = true
+type Theme = 'undertow' | 'sounding' | 'embers'
+let requested: Theme = 'undertow'
+let current: Theme = requested
+let fade: number | undefined
+const volume = .47
+
+export function musicFor(act = 0,id = ''):Theme {
+  if (act===4 || ['flat','meal','repair','sew','dine','doorstep','fifth','homeward','trust','silence','flatTest','send'].includes(id.split('/')[0])) return 'embers'
+  return act===1 || act===2 ? 'sounding' : 'undertow'
+}
+
+function setTrack(player:HTMLAudioElement) {
+  current=requested
+  player.src=asset('audio/'+current+'.mp3')
+  if (!muted && !document.hidden) void player.play().catch(()=>{})
+}
+
+// Use one player so chapter changes and mute/unmute never start two loops.
+export function setTheme(theme:Theme) {
+  requested=theme
+  if (!score || muted || document.hidden || fade!==undefined || current===requested) return
+  let level=volume
+  fade=window.setInterval(()=>{
+    if (!score || muted || document.hidden) {
+      window.clearInterval(fade)
+      fade=undefined
+      return
+    }
+    if (current!==requested) {
+      level=Math.max(0,level-.035)
+      score.volume=level
+      if (level===0) setTrack(score)
+      return
+    }
+    level=Math.min(volume,level+.025)
+    score.volume=level
+    if(level===volume) {
+      window.clearInterval(fade)
+      fade=undefined
+    }
+  },40)
+}
 
 // 音频仅由玩家的首次操作启动。失去焦点时停播，返回时尊重静音设置。
 export function listen(off: boolean) {
@@ -13,10 +55,12 @@ export function listen(off: boolean) {
     return
   }
   if (!score) {
-    score = new Audio(asset('audio/undertow.mp3'))
+    current=requested
+    score = new Audio(asset('audio/'+current+'.mp3'))
     score.loop = true
-    score.volume = 0.47
   }
+  if (current!==requested) setTrack(score)
+  score.volume=volume
   if (score.paused) void score.play().catch(() => {})
   if (!ctx && window.AudioContext) ctx = new AudioContext()
   if (ctx?.state === 'suspended') void ctx.resume()

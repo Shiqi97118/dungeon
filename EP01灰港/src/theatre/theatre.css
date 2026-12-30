@@ -180,3 +180,8 @@ button:not(:disabled):active { filter: brightness(1.27) }
   *,*::before,*::after { animation:none!important; transition:none!important }
   .rain { display:none }
 }
+
+.colophon.saves { left:var(--edge); right:auto }
+@media(max-height:510px) and (min-aspect-ratio:6/5) {
+  .colophon.saves { left:auto; right:calc(var(--edge) + 92px) }
+}

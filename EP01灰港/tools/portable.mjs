@@ -1,14 +1,16 @@
 // Merge the one-page Vite build, illustrations, soundtrack and type into a self-contained file.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { painting, pictures } from '../src/theatre/art.ts'
+import { painting, gallery } from '../src/theatre/art.ts'
 
 const read = f => readFileSync(f, 'utf8')
 const asURL = (type, f) => 'data:' + type + ';base64,' + readFileSync(f).toString('base64')
 const data = {}
-const paths = new Set(['front', ...pictures].map(id => painting(id).path))
+const paths = new Set(['front', ...gallery].map(id => painting(id).path))
 for (const path of paths) data[path] = asURL('image/jpeg', join('dist', path))
-data['audio/undertow.mp3'] = asURL('audio/mpeg', 'dist/audio/undertow.mp3')
+for (const theme of ['undertow','sounding','embers']) {
+  data['audio/'+theme+'.mp3'] = asURL('audio/mpeg', 'dist/audio/'+theme+'.mp3')
+}
 
 let html = read('dist/index.html')
 const js = html.match(/<script [^>]*src="(\.\/assets\/[^"]+\.js)"><\/script>/)
@@ -30,6 +32,7 @@ const entry = '<script type="module">' + source + '</script>'
 // A GitHub source archive can share the original JPEG/MP3 objects. Its entry point works over file:// too.
 writeFileSync('dist/EP01灰港.html', html.replace(js[0], () => entry))
 html = html.replace(js[0], () => '<script>window.__EP01=' + JSON.stringify(data) + '</script>\n' + entry)
-mkdirSync('离线试玩', { recursive: true })
-writeFileSync('离线试玩/EP01灰港.html', html)
-console.log('离线试玩/EP01灰港.html · ' + (Buffer.byteLength(html)/1048576).toFixed(1) + ' MiB')
+const output = process.env.EP01_PREVIEW ? '.asset-staging/casebook/build' : '离线试玩'
+mkdirSync(output, { recursive: true })
+writeFileSync(join(output,'EP01灰港.html'), html)
+console.log(output + '/EP01灰港.html · ' + (Buffer.byteLength(html)/1048576).toFixed(1) + ' MiB')

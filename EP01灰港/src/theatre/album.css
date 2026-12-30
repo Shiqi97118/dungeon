@@ -105,3 +105,11 @@
   .menu .rule-title,.menu small { margin:4px 0; font-size:14px }
   .menu .foil { padding:6px; min-height:36px; font-size:14px }
 }
+
+.journal-tabs button { letter-spacing:0; font-size:clamp(14px,1.2vw,18px) }
+.profiles .view-P-LUDO img,.profiles .view-P-EVELYN img { object-position:50% 15% }
+.findings small { color:var(--tide) }
+@media(max-width:400px) { .journal-tabs button { font-size:13px } }
+
+.panel-storage { width:min(450px,91vw) }
+.panel-storage [role=alert] { color:#ffbda1 }
