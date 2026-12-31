@@ -1,18 +1,22 @@
 # EP01 灰港 · 潮井之下
 
-**[下载单机完整版](https://github.com/Shiqi97118/dungeon/archive/refs/heads/play/ep01.zip)**
+**[下载 1.1 单机完整版](https://github.com/Shiqi97118/dungeon/archive/refs/heads/play/ep01.zip)**
 
 将压缩包完整解压，再用浏览器打开 `EP01灰港.html`。请让它与 `art`、`audio` 文件夹留在一起。游戏在本机运行，无需联网或登录。
 
 ## 开始调查
 
-点画面或按右方向键翻页。遇到抉择可按数字键。按 Esc 打开菜单。地图上的地点和旁边的文字都能选。决定行动前，先看清那条路通向哪里。
+点画面或按右方向键翻页。点左上角地点或按 Esc 打开菜单。右上角的折页地图可回溯，笔记本可翻手记。到了选路的地图，先点地点看这一趟能做什么，确认后再按「前往」。也可以用数字键选地点、回车出发。
 
-现场有四处标记，可按任意顺序查看。查完三处主证，就能核证。余下一处是旁证，可能让你多问一句话、再见一个人。点有勾的编号可重读物证。到了核证页，仍能点“回现场”补查。
+每处现场有四个标记，可以按任意顺序查看。窄屏可左右拖动画面，或点缩放按钮查看全景。点进度可打开物件清单。看完三处主证就能核证，旁证可能让你多问一句话、再见一个人。点勾号重读物证。核证时可以回现场补查。
 
-核证先选证物，再作判断。再点一次能取回选中的物证。“给我提示”先提供思路，再点可标明物证。最后一次需要把三件东西按先后顺序排列。六道机关另有提示与求助，听音时可看亮起的铃。
+核证时先看证物短注。点选可展开原文，再点一次可取回。选齐后点「核对证据」，再作判断。「提示」先提供思路，再点可标明物证。最后一次需要把三件东西按先后顺序排列。六道机关另有提示与求助，听音时可看亮起的铃。
 
 **手记**分物证、人物、核证和对白四页，只显示这轮已经见过的内容。**路线**可以回到分歧处，重新选择。图鉴保留以往解锁的物证、画面、亲手完成的机关与终幕。回看终幕不会替换正在玩的进度。
+
+## 阅读与显示
+
+封面点右上角的省略号，游戏中点左上角地点。在「阅读与显示」里选择剧情字号、减少动态效果、降低透明度或增强对比度。开启的系统辅助设置会优先保留。窄屏上可下拉面板标题收起，正文单独滚动。欣赏原画、声音、全屏和存档也在菜单里，部分浏览器没有全屏按钮。
 
 ## 存档
 
@@ -39,7 +43,8 @@ Node.js 24，进入本目录运行 `npm ci`、`npm test`、`npm run build`。开
 | --- | --- |
 | `src/theatre/casebook.ts` | 完整版分场入口、物证目录和短版兼容 |
 | `harbour.ts`、`leads.ts`、`returns.ts`、`tide.ts`、`outcomes.ts` | 从抵港、分线、回访到结案 |
-| `sites.ts`、`theories.ts`、`Investigation.tsx` | 现场坐标、核证条件、提示及结论 |
+| `Theatre.tsx`、`Decor.tsx`、`Surface.tsx` | 开场、排版、图形、菜单、触控和偏好 |
+| `sites.ts`、`observations.ts`、`theories.ts`、`Investigation.tsx` | 现场坐标、证物短注、核证条件、提示及结论 |
 | `state.ts`、`saves.ts`、`Transfer.tsx` | 本轮事实、回溯、收藏、存档迁移 |
 | `people.ts`、`Album.tsx` | 人物手记、证据与回放 |
 | `story.ts`、`trials.ts`、`Mechanism.tsx` | 共用剧情、短版路线和六种机关 |
@@ -47,6 +52,8 @@ Node.js 24，进入本目录运行 `npm ci`、`npm test`、`npm run build`。开
 | `tests/` | 完整版代表路线、证物排列、存档、机关和旧版回归测试 |
 | `tools/portable.mjs` | 从正式构建生成两种离线入口 |
 
+可选界面回归测试需要本机 Chrome 和可被 Node.js 解析的 Playwright。构建后运行 `node tests/interface.cjs` 检查两种窄屏方向、存档与偏好隔离、证物选择、数字键预览和七灯机关。附加 HTML 路径可测试单文件或解压后的入口。测试使用独立、断网的临时浏览器环境。
+
 `dist/index.html` 用于静态服务器。`play/ep01` 只发布 `dist/EP01灰港.html`、`dist/NOTICES.txt`、`dist/art/` 与 `dist/audio/`，去掉 `dist/` 前缀。单文件 `离线试玩/EP01灰港.html` 已内嵌媒体和字体。
 
-插画来自伊瑟兰原项目与本章新作。新增画面和器乐配乐由 AI 辅助制作。中文字体为 Noto Serif SC 2.003 的重命名子集，许可见 [OFL](public/fonts/OFL.txt)。替换文字后如需重做字体，安装 fonttools、brotli 后运行 `python3 tools/subset-font.py /path/to/NotoSerifSC-VF.ttf`。
+插画来自伊瑟兰原项目与本章新作。新增画面和器乐配乐由 AI 辅助制作。界面和剧情优先使用设备系统字体。封面「灰港」为本章专绘矢量字标，卷末来信使用 Noto Serif SC 2.003 的重命名子集，许可见 [OFL](public/fonts/OFL.txt)。替换文字后如需重做字体，安装 fonttools、brotli 后运行 `python3 tools/subset-font.py /path/to/NotoSerifSC-VF.ttf`。

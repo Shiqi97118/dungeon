@@ -4,11 +4,26 @@ import { existsSync } from 'node:fs'
 import { gallery, painting } from '../src/theatre/art.ts'
 import { exhibits } from '../src/theatre/casebook.ts'
 import { endings } from '../src/theatre/story.ts'
+import { observations } from '../src/theatre/observations.ts'
 import { sites } from '../src/theatre/sites.ts'
 import { film, inheritance, letter } from '../src/theatre/epilogue.ts'
 import { blankInquiry, matched, proved, reason, theories } from '../src/theatre/theories.ts'
 import { evidence, history, infer, proceed, record, restore, rewind, scene, emptyShelf, previous } from '../src/theatre/state.ts'
 import { plans, playRoute } from './routes.mjs'
+
+test('核证短注可单独辨认每件物证，不截短原文或提前显示结论',()=>{
+  const pool=new Set(Object.values(theories).flatMap(q=>q.pool))
+  assert.deepEqual(new Set(Object.keys(observations)),pool)
+  for (const key of pool) {
+    const [, ,note]=exhibits[key]
+    const summary=observations[key]
+    assert.ok(summary.trim() && summary.length < note.length,key)
+    assert.ok(!/[…]|正确答案|推断成立/.test(summary),key)
+  }
+  for (const q of Object.values(theories)) {
+    assert.equal(new Set(q.pool.map(key=>observations[key])).size,q.pool.length,q.title)
+  }
+})
 
 const saveAt = r => restore(JSON.stringify(record(emptyShelf(),r))).run
 const runAt = (r,key) => rewind(r,r.path.indexOf(key))

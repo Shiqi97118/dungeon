@@ -5,16 +5,45 @@ import { Icon } from './Decor.tsx'
 import { bell, note, tap } from './sound.ts'
 import './mechanism.css'
 
+// Shared metal and glass belong to the mechanism itself, never to the surrounding controls.
+function Brass() {
+  return <svg width="0" height="0" aria-hidden="true" className="materials">
+    <defs>
+      <linearGradient id="brass">
+        <stop stopColor="#523525"/><stop offset=".14" stopColor="#b58343"/>
+        <stop offset=".28" stopColor="#f4cc87"/><stop offset=".45" stopColor="#9f6234"/>
+        <stop offset=".78" stopColor="#48291c"/><stop offset="1" stopColor="#d1a46b"/>
+      </linearGradient>
+      <radialGradient id="lamp-light" cy=".72" r=".74">
+        <stop stopColor="#fff6b6"/><stop offset=".5" stopColor="#ffb431"/>
+        <stop offset="1" stopColor="#903d13"/>
+      </radialGradient>
+      <linearGradient id="lamp-glass" x2=".85" y2="1">
+        <stop stopColor="#18252a"/><stop offset=".45" stopColor="#425057"/><stop offset="1" stopColor="#0a1114"/>
+      </linearGradient>
+    </defs>
+  </svg>
+}
 function Lantern({ lit }: { lit: boolean }) {
-  return <svg viewBox="0 0 56 110" fill="none" stroke="currentColor" strokeWidth="1.8">
-    <path d="M28 0v17M24 21a4 4 0 1 1 8 0v4h-8zM8 39l14-13h12l14 13zM5 42h46M8 46h40l-5 38H13zM15 46l3 38m23-38-3 38M9 88h38l-10 7H19zM24 95l4 6 4-6"/>
-    <path d="M15 35h26M26 28l-4 10m8-10 4 10M17 80h22"/>
-    <path d="M28 54c0 7-8 11-7 17 1 10 15 10 14-1l-2-8-3 5z" strokeWidth="1" fill={lit ? '#fff4b8' : '#352d23'}/>
+  return <svg viewBox="0 0 70 150" fill="url(#brass)" stroke="#704523" strokeWidth=".75" aria-hidden="true">
+    <path stroke="#daaa71" d="M35 0v25" strokeWidth="1.8"/>
+    <circle cx="35" cy="29" r="6" fill="none" strokeWidth="2" stroke="#ca995d"/>
+    <path d="M27 40v-7h16v7l20 17v4H7v-4z"/>
+    <path d="M7 57h56M27 40h16m-11 0-9 17m15-17 9 17" stroke="#f0cd85" fill="none"/>
+    <path d="M8 62h54l-5 53H13z" fill={lit?'url(#lamp-light)':'url(#lamp-glass)'} stroke="#f4be78"/>
+    <path d="M13 67h11l-7 22zM29 66h12L30 79Z" fill="#fff" opacity=".21" stroke="none"/>
+    {lit ? <path d="M37 78c4 17-13 15-9 27s20 2 12-10l-1 5c-3-7 6-10-2-22" fill="#fffde7" stroke="none"/> :
+      <path d="M30 114v-8h10v8m-5-8v-5" stroke="#b4834c" fill="#855731"/>}
+    <path d="M6 59h58v5H6zM9 63h3l4 51h-4zm49 0h3l-3 51h-4zm-36 0h3l2 51h-3zm23 0h3l-2 51h-3zM9 114h52v4l-15 10H24L9 118zM30 128h10v5h-10zm2 6h6l-3 5z"/>
+    <path d="M10 115h50M26 128h18" stroke="#ffda99"/>
   </svg>
 }
 function Chime() {
-  return <svg viewBox="0 0 80 82" fill="none" stroke="currentColor" strokeWidth="2.5">
-    <path d="M36 16a6 6 0 1 1 8 0M9 64c16-10-2-48 31-48s15 38 31 48zM19 53h42M29 23h22M25 31h30M9 68h62M34 68a6 6 0 0 0 12 0M40 35l5 7-5 7-5-7z" />
+  return <svg viewBox="0 0 80 86" fill="url(#brass)" stroke="#c39664" strokeWidth="1.2" aria-hidden="true">
+    <circle cx="40" cy="10" r="6" fill="none" strokeWidth="2.5"/>
+    <circle cx="40" cy="70" r="7"/>
+    <path d="M9 64c16-10-2-48 31-48s15 38 31 48zM8 64h64v5H8Z"/>
+    <path d="M19 53h42M29 23h22M22 49h36M40 35l5 7-5 7-5-7z" stroke="#f7ce7c" fill="none" />
   </svg>
 }
 function Ship({ n }: { n?: number }) {
@@ -84,13 +113,13 @@ export default function Mechanism({ game, path, board, update, finish, paused }:
   const wet = game === 'pipes' ? flow(v).wet : []
   return <section className={'machine m-' + game} role="group" aria-label={names[game]}>
     <div className="machine-content">
-      <div className="engraved">灰港 <i /> {String(Object.keys(names).indexOf(game) + 1).padStart(2, '0')}</div>
+      {(game==='lamps' || game==='tune') && <Brass/>}
       <h2>{names[game]}</h2>
-      <p className="goal" aria-live="polite">{done ? success : assist ? '让同伴帮忙？故事照常推进，这次不计入亲手解开的机关。' : hint ? tip : instruction}</p>
+      <p className="goal" aria-live="polite">{done ? success : assist ? '让同伴解开？这次不会计入亲手解开的机关。' : hint ? tip : instruction}</p>
       <fieldset className="objects" disabled={done || assist || demo !== null}>
         {game === 'lamps' && <div className="lanterns">{v.map((n, i) =>
           <button key={i} onClick={() => act(i)} aria-label={'第' + (i+1) + '盏'} aria-pressed={!!n} className={n ? 'lit' : ''}>
-            <Lantern lit={!!n} /><span>{['I','II','III','IV','V','VI','VII'][i]}</span>
+            <Lantern lit={!!n} />
           </button>)}</div>}
         {game === 'winch' && <>
           <Disc gear v={rotation}/>
@@ -134,9 +163,9 @@ export default function Mechanism({ game, path, board, update, finish, paused }:
           </div>)}</div>
         </>}
       </fieldset>
-      {done ? <button className="foil red" onClick={() => finish(false)}>机关已解 <Icon name="next" /></button> :
+      {done ? <button className="primary" onClick={() => finish(false)}>继续 <Icon name="next" /></button> :
         assist ? <div className="machine-controls"><button onClick={() => setAssist(false)}>继续尝试</button><button onClick={() => finish(true)}>请同伴帮忙</button></div> :
-        <div className="machine-tools">
+        <div className="machine-tools glass">
           <button onClick={() => { setDemo(null); setShowSeal(false); const fresh = startBoard(game, path); turn(fresh.v); update(fresh) }} disabled={!turns && demo === null}>重置</button>
           <button onClick={() => setHint(!hint)}>{hint ? '看规则' : '看提示'}</button>
           <button onClick={() => { setDemo(null); setAssist(true) }}>求助</button>

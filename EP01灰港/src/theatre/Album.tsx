@@ -23,15 +23,13 @@ export function Itinerary({ run, go }: { run: Run, go: (at: number, page: number
   const [at, select] = useState<number>()
   const v = at === undefined ? null : visited[at]
   return <>
-    <h2>{v ? '回到这里' : '行程回溯'}</h2>
     {v && at !== undefined ? <div className="prompt">
       <div className="small-scene"><Art id={v.pages.at(-1)![0]} /></div>
       <h3>{v.place}</h3>
       <p>回到这个选择后，会改写后面的行程。已收藏的图画、物证和结局都会保留。</p>
-      <button className="foil red" onClick={() => go(at, v.pages.length-1)}>回到选择前</button>
+      <button className="primary" onClick={() => go(at, v.pages.length-1)}>回到选择前</button>
       <button className="text-link" onClick={() => select(undefined)}>再想想</button>
     </div> : <>
-      <p className="aside">选择一处分岔，重走另一条路。</p>
       <ol className="itinerary">{visited.map((s, i) => {
         const active = i === visited.length - 1
         const option = Array.isArray(s.next) && s.next.find(([id]) => id === run.path[i+1])
@@ -39,8 +37,8 @@ export function Itinerary({ run, go }: { run: Run, go: (at: number, page: number
         if (s.field && visited[i-1]?.item && !active) return null
         return <li key={i}>
           <button disabled={active} onClick={() => select(i)}>
-            <i>{active ? '现在' : '0' + (s.act + 1)}</i>
-            <span><strong>{s.place}</strong><small>{s.field ? '现场调查 · '+s.pages[0][2] : option ? option[1] : acts[s.act]}</small></span>
+            <i aria-hidden="true"/>
+            <span><strong>{s.place}{active && <em>现在</em>}</strong><small>{s.field ? '现场调查 · '+s.pages[0][2] : option ? option[1] : acts[s.act]}</small></span>
             {option && <Icon name="start"/>}
           </button>
         </li>
@@ -56,17 +54,16 @@ export function Notes({ run }: { run: Run }) {
   const profiles = people(run,visited)
   const items = run.path[0]==='rain' ? classic : exhibits
   const verified = visited.slice(0,-1).flatMap(s=>s.theory?[theories[s.theory]]:[]).reverse()
-  const tabs:Record<string,number>={'物证':found.length,'人物':profiles.length,'核证':verified.length,'对白':0}
+  const tabs=['物证','人物','核证','对白']
   return <>
-    <h2>随身手记</h2>
-    <nav className="tabs journal-tabs">
-      {Object.entries(tabs).map(([name,n])=><button key={name} aria-pressed={tab===name} onClick={()=>show(name)}>
-        {name}{n>0 ? ' '+n : ''}</button>)}
+    <nav className="tabs journal-tabs" aria-label="手记分类">
+      {tabs.map(name=><button key={name} aria-pressed={tab===name} onClick={()=>show(name)}>
+        {name}</button>)}
     </nav>
     {tab==='对白' && <div className="transcript">
       {visited.map((s,i)=>s.field||s.theory||s.chart?null:<section key={i}>
         <h3>{s.place}</h3>{s.pages.slice(0, i === run.path.length-1 ? run.page+1 : undefined).map(([,who,line], j) =>
-          <p key={j}><b>{who}</b>{line}</p>)}
+          <p key={j}>{who!=='旁白' && <b>{who}</b>}{line}</p>)}
       </section>).reverse()}
     </div>}
     {tab==='物证' && (found.length ? <div className="evidence">{found.reverse().map(key => <article key={key}>
@@ -102,8 +99,7 @@ export function Album({ shelf, replay, firstTab = '结局' }: AlbumProps) {
     <span className="text-link"><Icon name="prev"/> 返回图鉴</span>
   </button>
   return <>
-    <h2>灰港图鉴</h2>
-    <nav className="tabs">{Object.keys(counts).map(t => <button key={t} aria-pressed={tab === t} onClick={() => change(t)}>{t}</button>)}</nav>
+    <nav className="tabs" aria-label="图鉴分类">{Object.keys(counts).map(t => <button key={t} aria-pressed={tab === t} onClick={() => change(t)}>{t}</button>)}</nav>
     <p className="aside">{tab === '机关' ? '亲手解开' : '已收集'}　{counts[tab].join(' / ')}</p>
     {tab === '结局' && <>
       <div className="ending-list">{Object.entries(endings).map(([id, [title, art, hint]], i) => {
@@ -117,15 +113,15 @@ export function Album({ shelf, replay, firstTab = '结局' }: AlbumProps) {
       })}</div>
       {carry && <button className="carry-note" onClick={() => exportCarry(carry)}><Icon name="download"/>保存续章记录 · {inheritance(carry).title}</button>}
     </>}
-    {tab === '物证' && <div className="stamp-list">{Object.entries(items).map(([id, [caption, art, detail]], i) => {
-      const owned = collection.includes(id)
-      return <button key={id} disabled={!owned} onClick={() => focus({art, caption, detail})}>
-        <div>{owned ? <Art id={art}/> : <Icon name="lock"/>}</div><span>{owned ? caption : '物证 ' + String(i+1).padStart(2,'0')}</span>
+    {tab === '物证' && (collection.length ? <div className="stamp-list">{Object.keys(items).filter(id=>collection.includes(id)).map(id => {
+      const [caption, art, detail]=items[id]
+      return <button key={id} onClick={() => focus({art, caption, detail})}>
+        <div><Art id={art}/></div><span>{caption}</span>
       </button>
-    })}</div>}
-    {tab === '画集' && <div className="plate-list">{pictures.map((id, i) => <button key={id} disabled={!plates.includes(id)} aria-label={'画面 ' + (i+1)} onClick={() => focus({ art:id })}>
-      {plates.includes(id) ? <Art id={id}/> : <Icon name="lock"/>}
-    </button>)}</div>}
+    })}</div> : <p className="aside">调查过的物证会留在这里。</p>)}
+    {tab === '画集' && (plates.length ? <div className="plate-list">{pictures.filter(id=>plates.includes(id)).map((id,i) =>
+      <button key={id} aria-label={'画面 ' + (i+1)} onClick={() => focus({ art:id })}><Art id={id}/></button>
+    )}</div> : <p className="aside">看过的画面会收进画集。</p>)}
     {tab === '机关' && <div className="badges">{Object.entries(names).map(([id, title]) =>
       <div className={solved.includes(id as Trial) ? 'earned' : ''} key={id}>
         <span><Icon name={solved.includes(id as Trial) ? 'check' : 'lock'}/></span>{title}

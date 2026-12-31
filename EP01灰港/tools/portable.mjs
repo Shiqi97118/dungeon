@@ -32,7 +32,7 @@ const entry = '<script type="module">' + source + '</script>'
 // A GitHub source archive can share the original JPEG/MP3 objects. Its entry point works over file:// too.
 writeFileSync('dist/EP01灰港.html', html.replace(js[0], () => entry))
 html = html.replace(js[0], () => '<script>window.__EP01=' + JSON.stringify(data) + '</script>\n' + entry)
-const output = process.env.EP01_PREVIEW ? '.asset-staging/casebook/build' : '离线试玩'
+const output = process.env.EP01_PREVIEW ? '.asset-staging/glass/build' : '离线试玩'
 mkdirSync(output, { recursive: true })
 writeFileSync(join(output,'EP01灰港.html'), html)
 console.log(output + '/EP01灰港.html · ' + (Buffer.byteLength(html)/1048576).toFixed(1) + ' MiB')

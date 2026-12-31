@@ -39,16 +39,17 @@ export function Reel({ run, set, paused }: { run: Run, set: (r: Run) => void, pa
     return () => clearInterval(id)
   }, [paused, playing])
   return <div className="reel">
+    <Art id={frames[index][0]} className="mist"/>
     <Art key={frames[index][0]} id={frames[index][0]} className="film-art"/>
     <div className="film-script">
-      <div className="film-heading"><span>终 幕</span><h2>{title}</h2></div>
+      <h2 className="film-heading">{title}</h2>
       <div className="credits" key={index}>
-        <p>{frames[index-1]?.[1]}</p><strong aria-live="polite">{frames[index][1]}</strong><p>{frames[index+1]?.[1]}</p>
+        <p aria-live="polite">{frames[index][1]}</p>
       </div>
-      <div className="transport">
+      <div className="transport glass">
         <button aria-label={playing ? '暂停终幕' : '播放终幕'} onClick={() => play(!playing)}><Icon name={playing ? 'pause' : 'play'}/></button>
         <time>{time(run.position)}</time>
-        <input type="range" aria-label="终幕进度" min={0} max={duration} value={run.position} step="0.1" onChange={e => seek(+e.target.value)} />
+        <input type="range" aria-label="终幕进度" aria-valuetext={time(run.position)} min={0} max={duration} value={run.position} step="0.1" onChange={e => seek(+e.target.value)} />
         <time>{time(duration)}</time>
         <button onClick={() => seek(duration)} aria-label="跳至结局" className="skip"><Icon name="skip"/></button>
       </div>
@@ -59,7 +60,6 @@ export function Reel({ run, set, paused }: { run: Run, set: (r: Run) => void, pa
 export function Mail({ path }: { path: string[] }) {
   return <article className="letter">
     <div className="postmark"><Art id="KV-01"/><span>卡尔维斯</span></div>
-    <h2>卷末来信</h2>
     {letter(path).map((p, i) => <p key={i}>{p}</p>)}
     <footer>玛琳修女　亲笔</footer>
   </article>
@@ -74,17 +74,17 @@ export function Resolution({ path, carry, count, replaying, choose, back, mail, 
   const selected = path.join('/') === carry?.join('/')
   const [confirm, ask] = useState(false)
   return <div className="ending">
+    <Art id={endings[ending][1]} className="mist"/>
     <Art id={endings[ending][1]} className="ending-art"/>
     <div className="ending-inner">
-      <div className="rule-title">EP01　灰港　·　终</div>
+      <small>灰港　结局 {count} / {Object.keys(endings).length}</small>
       <h1>{title}</h1>
       <p>{ludo === 'lost' ? '卢多沉入暗流' : ludo === 'rescued' ? '卢多被你救下' : '卢多获救归来'}　·　{paper === 'keeper' ? '借据托给伊芙琳' : paper === 'miner' ? '借据锁入铁箱' : '借据留在酒馆'}</p>
-      <small>结局收集　{count} / {Object.keys(endings).length}</small>
-      <button className="foil red" onClick={mail}><Icon name="letter"/>拆阅卷末来信</button>
-      {selected ? <button className="text-link chosen" onClick={() => exportCarry(path)}><Icon name="download"/>已选作续章记录 · 保存到文件</button> :
+      <button className="primary mail-btn" onClick={mail}><Icon name="letter"/>拆开来信</button>
+      {selected ? <button className="text-link chosen" onClick={() => exportCarry(path)}><Icon name="download"/>保存已选的续章记录</button> :
         confirm ? <div className="replacement"><p>替换续章记录《{carry && inheritance(carry).title}》？</p>
           <div><button onClick={() => { choose(); ask(false) }}>确定替换</button><button onClick={() => ask(false)}>取消</button></div></div> :
-          <button className="text-link" onClick={() => ask(true)}>以这次经历接续下一章</button>}
+          <button className="text-link" onClick={() => ask(true)}>选作续章记录</button>}
       <nav>
         <button onClick={play}>重看终幕</button>
         {!replaying && <button onClick={route}>回溯选择</button>}

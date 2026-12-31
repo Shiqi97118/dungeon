@@ -1,19 +1,29 @@
 import { asset, painting } from './art.ts'
 
 const paths = {
-  menu: 'M3 6h18M3 12h18M3 18h18',
-  art: 'M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
-  record: 'M5 2h10l4 4v16H5zM14 2v6h5M9 12h6m-6 5h4',
+  menu: 'M3 8h18M3 16h13',
+  more: 'M5 12a.8.8 0 1 1-1.6 0 .8.8 0 1 1 1.6 0m7.8 0a.8.8 0 1 1-1.6 0 .8.8 0 1 1 1.6 0m7.8 0a.8.8 0 1 1-1.6 0 .8.8 0 1 1 1.6 0',
+  art: 'M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 17l5-5 3 3 5-6 5 6M9 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+  record: 'M7 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM8 3v18M11.5 8h5m-5 4h3',
+  route: 'M3 5.5 9 3l6 2.5L21 3v15.5L15 21l-6-2.5L3 21ZM9 3v15.5m6-13V21',
+  right: 'm9 5 7 7-7 7',
+  back: 'm15 5-7 7 7 7',
+  plus: 'M12 5v14M5 12h14',
+  list: 'M3 5h.5M3 12h.5M3 19h.5M8 5h13M8 12h13M8 19h13',
+  save: 'M4 6a2 2 0 0 1 2-2h4l2.5 3H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Zm0 4h17',
+  display: 'M2 19 6 9l4 10m-6.5-3.5h5M11 19l5.5-15L22 19m-9-5h7',
+  info: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M11 11h1v5h1M12 7.8V8',
+  home: 'M3 11 12 3l9 8m-16-2v11h5v-6h4v6h5V9',
+  clue: 'M9 17c0-3-4-4-4-8a7 7 0 0 1 14 0c0 4-4 5-4 8ZM10 21h4',
   sound: 'M3 9v6h4l5 5V4L7 9zM16 8q4 4 0 8M19 5q6 7 0 14',
   silent: 'M3 9v6h4l5 5V4L7 9zM16 9l6 6m0-6-6 6',
-  route: 'M6 7v10m0-2 12-6V7M8.5 5A2.5 2.5 0 1 1 3.5 5 2.5 2.5 0 1 1 8.5 5M8.5 19a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M20.5 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
-  next: 'M2 12h19l-6-5m6 5-6 5',
+  next: 'M4 12h16l-6-6m6 6-6 6',
   prev: 'M22 12H3l6-5m-6 5 6 5',
   chevron: 'M4 9l8 5 8-5',
   pause: 'M9 5v14m6-14v14',
   play: 'M7 4l12 8-12 8z',
   start: 'M6 7H2V3m.5 4A10 10 0 1 1 2 16M12 7v5l3 2',
-  close: 'M5 5l14 14M5 19 19 5',
+  close: 'M6 6l12 12M6 18 18 6',
   open: 'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',
   exit: 'M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6',
   album: 'M12 6q-4-3-10-2v14q5-1 10 2 5-3 10-2V4q-5-1-10 2v14M5 8l4 1m-4 3 4 1',
@@ -29,30 +39,30 @@ export function Icon({ name }: { name: SymbolName }) {
   return <svg className="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>
 }
 
-export function Crest() {
-  return <svg className="crest" aria-hidden="true" viewBox="0 0 256 100" fill="none" stroke="currentColor">
-    <path d="M5 56h84l22 22m40-22h100M145 78l22-22M45 61h33l8 6 8-6M211 61h-33l-8 6-8-6" opacity=".65" />
-    <path d="m13 56 5-3 5 3-5 3zm220 0 5-3 5 3-5 3zM128 3l3 9-3 6-3-6zM87 56l41-41 41 41-41 38z" />
-    <circle cx="128" cy="54" r="32" />
-    <circle cx="128" cy="54" r="28" strokeDasharray="1 4.85" />
-    <path d="M128 30v5m-3 2a3 3 0 1 1 6 0m-21 27c10-5-1-27 18-27s8 22 18 27zm5-6h26m-14-17c-7 3-6 9-7 14m-9 12h34m-21 1a4 4 0 0 0 8 0" strokeWidth="1.9" />
-    <path fill="currentColor" d="m79 56 7-4 6 4-6 4zm85 0 6-4 7 4-7 4zM128 83l4 6-4 9-4-9z"/>
-  </svg>
+// The two characters are drawn specifically for the cover. Keep ordinary type live everywhere else.
+export function Masthead() {
+  return <h1 className="masthead" aria-label="灰港">
+    <svg viewBox="0 0 231 106" fill="currentColor" aria-hidden="true">
+      <path d="M6 21Q41 20 86 17L94 11 103 18Q104 19 101 19L7 24Z"/>
+      <path d="M35 2L47 5 43 8Q34 67 1 90L0 89Q28 61 35 2Z"/>
+      <path d="M38 43Q45 58 37 66C31 72 27 65 31 61Q37 56 37 43Z"/>
+      <path d="M85 33 94 40 89 41 70 57 69 56Q79 44 85 33Z"/>
+      <path d="M57 29 68 32 65 35Q62 89 13 102L12 101Q56 81 57 29Z"/>
+      <path d="M62 41Q70 79 109 93V94Q100 95 97 100Q68 83 61 46Z"/>
+      <g transform="translate(120 0)">
+        <path d="M8 7C21 10 30 18 23 22Q20 24 18 19Q15 13 7 8ZM0 33C15 35 21 42 15 46Q12 48 10 44Q7 38 0 34ZM3 72Q10 73 13 68L30 23 31 24 19 69Q17 75 20 89C22 101 10 103 12 93Q16 73 3 74Z"/>
+        <path d="M35 22 85 19 91 14 99 20Q100 21 97 21L36 25ZM47 4 57 7 54 10 54 42 47 43ZM76 2 86 5 83 8 82 41 75 42ZM28 43 93 40 99 34 108 41Q108 42 106 42L29 46Z"/>
+        <path d="M49 44 57 47 54 49Q43 65 23 77L22 76Q40 61 49 44ZM75 42Q87 57 111 61L111 62Q105 64 103 69Q82 59 72 43Z"/>
+        <path d="M48 60 75 58 79 55 86 60 83 63 82 78 76 80 76 61 47 63ZM47 75 79 73 79 76 47 78Z"/>
+        <path d="M43 61 51 61 50 88Q50 94 58 94L85 93Q94 93 95 89L99 76H100L101 89Q102 93 105 94Q105 100 87 100L57 101Q43 101 43 91Z"/>
+      </g>
+    </svg>
+  </h1>
 }
 
 export function Art({ id, className = '' }: { id: string, className?: string }) {
   const { path, side } = painting(id)
   return <div className={'art ' + className + ' view-' + id} data-art={id} aria-hidden="true">
     <img src={asset(path)} className={side < 0 ? 'single' : side === 1 ? 'diptych second' : 'diptych'} alt="" draggable={false} />
-  </div>
-}
-
-export function Rain() {
-  return <div className="rain" aria-hidden="true">
-    {Array.from({ length: 50 }, (_, i) => <i key={i} style={{
-      left: ((i * 317) % 131 - 3) + '%',
-      animationDuration: (0.83 + i % 8 * 0.11) + 's',
-      animationDelay: (-i * 0.37) + 's', opacity: (i % 4 + 1) * 0.047,
-    }} />)}
   </div>
 }
