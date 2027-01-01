@@ -1,0 +1,112 @@
+/* Keep the focus inside the visible part of the gradient, clamped to the selected frame. */
+.framed {
+  --w:calc(max(100cqw,100cqh * var(--aspect)) * var(--magnify));
+  --h:calc(var(--w) / var(--aspect));
+  position:absolute; width:var(--w); height:var(--h); overflow:hidden;
+  left:clamp(calc(100cqw - var(--w)),calc(45cqw - var(--w)*var(--fx)),0px);
+  top:clamp(calc(100cqh - var(--h)),calc(47cqh - var(--h)*var(--fy)),0px);
+  transform-origin:calc(var(--fx)*100%) calc(var(--fy)*100%);
+  container-type:size;
+}
+@media(max-aspect-ratio:11/10) {
+  .framed {
+    left:clamp(calc(100cqw - var(--w)),calc(50cqw - var(--w)*var(--fx)),0px);
+    top:clamp(calc(100cqh - var(--h)),calc(42cqh - var(--h)*var(--fy)),0px);
+  }
+}
+.art .framed .diptych { width:200%; height:100%; left:0; top:0; transform:none }
+.art .framed .second { left:-100% }
+.directed[data-move=in] .framed { animation:draw-near 2.6s cubic-bezier(.22,.54,.29,1) both }
+.directed[data-move=out] .framed { animation:give-space 1.95s cubic-bezier(.2,.6,.23,1) both }
+@keyframes draw-near { to { transform:scale(1.062) } }
+@keyframes give-space { from { transform:scale(1.09) } }
+.warm {
+  position:absolute; translate:-50% -50%; aspect-ratio:1; pointer-events:none;
+  background:radial-gradient(closest-side,#ffce71a8 0%,#ff903956 26%,#fd7c1c13 65%,transparent);
+  mix-blend-mode:screen; animation:lamp-breathe 1.8s ease-in-out infinite alternate; opacity:.33;
+}
+.warm.stove { left:60.6%; top:40.4%; width:19%; animation-duration:1.35s }
+.warm.wick { left:52.1%; top:45.6%; width:12% }
+.warm.fire { left:94%; top:41%; width:48% }
+.warm.brass { left:71%; top:34%; width:45% }
+.warm.bar-lamp { width:12%; opacity:.55; animation-duration:2.7s }
+.warm.ale { left:10%; top:36%; width:48% }
+.warm.soup { left:9%; top:32%; width:48% }
+.warm.bell-rim { left:32%; top:59%; width:25%; animation:bronze 3s ease-out both }
+.warm.horizon { left:68%; top:8%; width:54%; animation-duration:4s }
+.warm.taper { left:8%; top:1%; width:41% }
+.warm.warehouse { left:10%; top:32%; width:28% }
+@keyframes lamp-breathe { 0%,70% { opacity:.29 } 18%,92% { opacity:.66 } 27%,82% { opacity:.47 } 46% { opacity:.87 } 100% { opacity:.61 } }
+@keyframes bronze { 0%,100% { opacity:.07 } 35% { opacity:.7; translate:-15% -50% } }
+.steam {
+  position:absolute; width:17%; left:52%; top:43%; filter:blur(.29cqw); stroke:#fff0cc;
+  stroke-width:4; opacity:.53; mask-image:linear-gradient(transparent,#0009 60%,transparent);
+}
+.steam.ale { left:44%; top:57% }
+.steam path { animation:vapour 3.8s ease-out infinite both; opacity:0 }
+.steam path+path { animation-delay:-1.9s }
+@keyframes vapour { 0% { transform:translateY(45px) } 36% { opacity:.87 } 100% { transform:translate(-12px,-62px) } }
+
+/* An inset on every side keeps neighbouring paintings outside even on fractional viewports. */
+.art .framed .alternate { position:absolute; width:204%; height:204%; top:-1%; left:-1%; object-fit:fill }
+.art .alternate:is([data-cell="1"],[data-cell="3"]) { left:-103% }
+.art .alternate:is([data-cell="2"],[data-cell="3"]) { top:-103% }
+.recollection { opacity:0; animation:recall-skiff 2.1s ease-in-out both }
+@keyframes recall-skiff { 0%,43% { opacity:1 } 92%,100% { opacity:0 } }
+.quiet .recollection { display:none }
+.rainfall,.ripples { position:absolute; inset:0; width:100%; height:100%; mix-blend-mode:screen }
+.rainfall { stroke:#cde6ff; stroke-width:.82; opacity:.52; overflow:hidden }
+.rainfall.distant { opacity:.32; mask-image:linear-gradient(90deg,#000 10%,transparent 33% 67%,#000 84%) }
+.rainfall g { animation:gust 1.62s linear infinite; animation-delay:-1.2s }
+.rainfall g+g { animation-duration:1.05s; stroke-width:1.2; animation-delay:-.5s }
+@keyframes gust { from { transform:translate(43px,-410px) } to { transform:translate(-100px,695px) } }
+.wake { stroke:#f7ce94; stroke-width:1.8; stroke-dasharray:36 4 40 16; opacity:.75 }
+.wake path { opacity:0; transform-origin:310px 305px; animation:trailing 2.55s ease-out 2 both }
+.wake path+path { animation-delay:.46s; stroke-width:1.1 }
+@keyframes trailing {
+  0% { transform:scale(.96); opacity:0 }
+  25% { opacity:.77 }
+  100% { transform:scale(1.27,1.32); opacity:0; stroke-dashoffset:48 }
+}
+.glints { stroke:#ffe3a1; stroke-width:3; filter:blur(.8px) }
+.glints path { animation:catchlight 2.3s ease-in-out infinite alternate; opacity:.3 }
+.glints path+path { animation-delay:-1.7s; stroke-width:2 }
+@keyframes catchlight { 0%,62% { opacity:.16 } 30%,90% { opacity:.96; transform:translate(2px,-2px) } }
+.directed.held,.directed.held * { animation-play-state:paused!important }
+
+/* A long knock and two short ones recur at the well. Nothing waits for the third beat. */
+.knocks { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:#ffd08b; filter:blur(.2cqw); stroke-linecap:round }
+.knocks path { opacity:0; animation:on-wood .74s .32s ease-out }
+.knocks path+path { animation-duration:.37s; animation-delay:1.13s }
+.knocks path:last-child { animation-delay:1.53s }
+@keyframes on-wood { 0% { opacity:0 } 13% { opacity:.96 } to { opacity:0; transform:translateY(4px) } }
+.warm.clerk-light { left:60%; top:56%; width:29% }
+.shimmer {
+  position:absolute; width:22%; aspect-ratio:1.6; left:63%; top:65%; mix-blend-mode:screen;
+  background:radial-gradient(closest-side,#9dfff9ad, #4dfff548 37%, transparent);
+  opacity:.52; animation:in-glass 3.8s ease-in-out infinite;
+}
+.shimmer.reflection { width:30%; aspect-ratio:3.5; left:60%; top:79%; animation-delay:-1.8s }
+@keyframes in-glass { 0%,100% { opacity:.12 } 36% { opacity:.97; transform:scale(1.1) } 70% { opacity:.47 } }
+.lost-light {
+  position:absolute; inset:0; background:#061e36a8; mix-blend-mode:color;
+  animation:fading 2s ease-out both;
+}
+@keyframes fading { from { opacity:0 } to { opacity:1 } }
+
+/* In a landscape decision, the left column also holds the dialogue. Keep the proffered hand above it. */
+@media (min-width:560px) and (max-height:540px) and (min-aspect-ratio:11/10) {
+  .panorama:has(~.deciding) .scene-art.directed:is([data-insert=ask],[data-insert=cider]) {
+    width:min(55vw,86dvh); height:82%; left:max(0px,calc(25vw - 43dvh));
+    mask-image:linear-gradient(90deg,transparent,#000 14% 77%,transparent),linear-gradient(#000 73%,transparent);
+    mask-composite:intersect;
+  }
+  .panorama:has(.directed:is([data-insert=ask],[data-insert=cider])):has(~.deciding)::after {
+    background:linear-gradient(0deg,#03090ffa,#070d12de 14%,transparent 35%);
+  }
+}
+@media (max-aspect-ratio:3/5) {
+  .panorama .scene-art.directed[data-insert=ledger] {
+    height:58%; mask-image:linear-gradient(#000 88%,#000b 96%,transparent);
+  }
+}

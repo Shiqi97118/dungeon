@@ -30,6 +30,7 @@ const paths = {
   lock: 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
   check: 'M3 12l6 6L21 5',
   download: 'M12 2v13l-5-5m5 5 5-5M3 15v6h18v-6',
+  share: 'M12 15V2m-5 5 5-5 5 5M7 10H4v11h16V10h-3',
   letter: 'M2 5h20v14H2zM2 5l10 8L22 5M2 19l7-8m13 8-7-8',
   skip: 'M5 5l10 7-10 7zM19 5v14',
   zoom: 'M16 10a6 6 0 1 1-12 0 6 6 0 1 1 12 0m-1 5 6 6M10 7v6m-3-3h6',

@@ -115,3 +115,32 @@
 .contrast .panel-mail .sheet p { color:#191919 }
 .solid .panel[open],.contrast .panel[open] { animation-name:show }
 .contrast .tabs::before,.solid .tabs::before { background:#485b68 }
+
+/* The story never needs to open a share sheet, create a draft or write the clipboard. */
+.publication-links { margin-top:10px; padding-top:8px; border-top:1px solid var(--hair) }
+.publication-links .row { padding-inline:.2em }
+.panel-share,.panel-feedback { width:min(473px,92vw) }
+.publication { display:flex; flex-direction:column; gap:12px; padding:0 2px }
+.publication .share-cover { position:relative; height:clamp(90px,21dvh,200px); overflow:hidden; border-radius:16px }
+.publication .share-link,.copy-line span { overflow-wrap:anywhere; user-select:text; -webkit-user-select:text; line-height:1.55 }
+.publication .share-link { color:var(--tide); font-size:.94rem }
+.copy-line { display:flex; align-items:center; gap:12px; justify-content:space-between; padding-bottom:8px; border-bottom:1px solid var(--hair) }
+.copy-line button { flex:none; color:var(--tide); padding-inline:.3em; border-radius:12px }
+.publication textarea {
+  box-sizing:border-box; display:block; width:100%; margin-top:8px; border-radius:14px;
+  padding:.75em .85em; border:1px solid var(--hair); background:#05090c4a; color:inherit;
+  font:inherit; font-size:max(16px,calc(1rem*var(--scale))); line-height:1.55;
+  resize:vertical; user-select:text; -webkit-user-select:text; min-height:5em; overflow-wrap:anywhere;
+}
+.publication textarea::placeholder { color:var(--faded) }
+.publication a.primary { display:flex; justify-content:center; align-items:center; min-height:48px; text-decoration:none; gap:.55em }
+.publication a.primary:active { opacity:.8 }
+.publication textarea:focus-visible,.publication a:focus-visible { outline:2px solid var(--tide); outline-offset:1px }
+.publication .primary+.text-link { margin-top:-6px }
+.publication [role=status] { text-align:center; color:var(--tide) }
+.publication [role=status] { scroll-margin-block:12px }
+@media(max-height:620px) {
+  .publication { gap:8px }
+  .publication .share-cover { height:clamp(66px,15dvh,100px) }
+  .copy-line { padding-bottom:4px }
+}

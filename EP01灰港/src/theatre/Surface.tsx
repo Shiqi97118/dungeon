@@ -11,8 +11,7 @@ type Switch = keyof typeof options
 const switches = Object.keys(options) as Switch[]
 type Settings = { size: number } & Record<Switch, boolean>
 const defaults: Settings = { size: 1, quiet: false, solid: false, contrast: false }
-const key = 'iselan.ep01.display'
-function initial(): Settings {
+function initial(key:string): Settings {
   const value = {...defaults}
   try {
     const raw = JSON.parse(localStorage.getItem(key) || '{}')
@@ -28,8 +27,8 @@ function system() {
     contrast: matchMedia(options.contrast[1]).matches,
   }
 }
-export function useDisplay() {
-  const [prefs, set] = useState(initial)
+export function useDisplay(key='iselan.ep01.display') {
+  const [prefs, set] = useState(()=>initial(key))
   const [os, update] = useState(system)
   useEffect(() => {
     const queries = switches.map(k => matchMedia(options[k][1]))
@@ -47,7 +46,7 @@ export function useDisplay() {
 
 export function Display({ prefs, os, change }: ReturnType<typeof useDisplay>) {
   return <div className="display-options">
-    <p className="reading-sample">渡船往左一偏。你伸出手去扶身边的人，抓回来一把冷雨。</p>
+    <p className="reading-sample">渡船一晃，你习惯性地伸手去扶身边的人。手伸出去才发现，旁边的座位空着。</p>
     <nav className="tabs" aria-label="剧情字号">{['小号','标准','大号'].map((size,i) =>
       <button key={size} aria-pressed={prefs.size===i} onClick={()=>change({...prefs,size:i})}>{size}</button>
     )}</nav>
@@ -73,7 +72,8 @@ export function Fullscreen() {
 
 const titles = {
   menu:'菜单', route:'行程回溯', notes:'随身手记', album:'灰港图鉴', restart:'重新开始？',
-  art:'原画', mail:'卷末来信', info:'关于灰港', storage:'本机存档', display:'阅读与显示',
+  art:'原画', mail:'卷末来信', info:'关于灰港', storage:'本机存档',
+  display:import.meta.env.MODE==='rehearsal'?'阅读与显示':'设置',feedback:'意见反馈',share:'分享灰港',
 }
 export type Modal = keyof typeof titles
 type Props = { type: Modal, children: ReactNode, close: () => void, quiet: boolean, back?: () => void }
@@ -195,7 +195,7 @@ export function Panel({ type, close, children, quiet, back }: Props) {
     onCancel={e=>{e.preventDefault(); dismiss.current()}} onClick={e=>{if (e.target===dialog.current) dismiss.current()}}>
     <div className="sheet">
       <div className="sheet-head" ref={handle}>
-        {back && <button className="round return-menu" aria-label="返回菜单" onClick={back}><Icon name="back"/></button>}
+        {back && <button className="round return-menu" aria-label={type==='feedback'||type==='share'?'返回设置':'返回菜单'} onClick={back}><Icon name="back"/></button>}
         <h2>{titles[type]}</h2>
         <button className="round close" aria-label="关闭" onClick={()=>dismiss.current()}><Icon name="close"/></button>
       </div>

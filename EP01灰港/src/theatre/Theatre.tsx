@@ -8,10 +8,14 @@ import { exhibits } from './casebook.ts'
 import { Transfer } from './Transfer.tsx'
 import { Survey, Proof } from './Investigation.tsx'
 import { sites } from './sites.ts'
-import { begin, startCase, choices, emptyShelf, finishTrial, last, previous, proceed, record, restore, rewind, scene, storageKey, type Run } from './state.ts'
+import { begin, startCase, choices, emptyShelf, finishTrial, last, previous, proceed, record, restore, rewind, scene, storageKey, type Run, type Shelf } from './state.ts'
 import { bell, listen, musicFor, setTheme } from './sound.ts'
 import { asset, painting } from './art.ts'
 import { Display, Fullscreen, Panel, useDisplay, type Modal } from './Surface.tsx'
+import { Share, Feedback } from './Publication.tsx'
+import metadata from '../../package.json'
+import { SceneArt } from './SceneArt.tsx'
+import { directing, sheet } from './direction.ts'
 import './theatre.css'
 import './album.css'
 
@@ -44,7 +48,7 @@ function Cover({ open, run, enter, sound }: { open: Open, run?: Run, enter: () =
 
 // Keep short clauses intact, particularly on the opening page. Long clauses can still wrap.
 function Line({ text }: { text:string }) {
-  return <p>{text.split(/(?<=[，。？！；])/u).map((part,i)=>
+  return <p>{text.split(/(?<=[，。？！；][」』”’）]?)(?![」』”’）])/u).map((part,i)=>
     <span key={i} className={part.length<=10?'phrase':part.length<=14?'clause':undefined}>{part}</span>)}</p>
 }
 function Page({ run, sc, open, next }: { run: Run, sc: Scene, open: Open, next: (to?: string) => void }) {
@@ -55,10 +59,12 @@ function Page({ run, sc, open, next }: { run: Run, sc: Scene, open: Open, next: 
   const narrator = who === '旁白'
   const text = !narrator && line.startsWith('「') && line.endsWith('」') ? line.slice(1,-1) : line
   useEffect(() => {
-    const img = new Image()
-    const p = sc.pages[run.page+1]?.[0]
-    if (p && p !== art) img.src = asset(painting(p).path)
-  }, [art, sc, run.page])
+    const p=sc.pages[run.page+1]?.[0]
+    if (!p) return
+    if (p!==art) new Image().src=asset(painting(p).path)
+    const insert=directing(run.path,run.page+1,p)?.insert
+    if (insert) new Image().src=asset(sheet(insert))
+  }, [art, sc, run])
   return <>
     {!options.length && <button className="touch-page" aria-label="点按画面继续" tabIndex={-1} onClick={() => next()}/>}
     <article onClick={e=>{ if (!options.length && !(e.target as Element).closest('button')) next() }}
@@ -89,15 +95,21 @@ function locationName(run: Run, sc: Scene) {
   return sc.place
 }
 
-function readLocal() {
-  try { return restore(localStorage.getItem(storageKey)) } catch { return emptyShelf() }
+function readLocal(key:string) {
+  try { return restore(localStorage.getItem(key)) } catch { return emptyShelf() }
 }
 
-export default function Theatre() {
-  const [shelf, save] = useState(readLocal)
-  const [home, setHome] = useState(true)
+// Only the local screening entry supplies these props. A clip lives entirely in memory.
+type Player = {select?:()=>void, clip?:Shelf, comparison?:ReactNode, original?:boolean}
+export default function Theatre(player:Player) {
+  const candidate=import.meta.env.MODE==='candidate'
+  const preview=import.meta.env.MODE==='rehearsal' ? player : undefined
+  const clip=preview?.clip
+  const saveKey=preview?'iselan.ep01.preview.run':candidate?'iselan.ep01.candidate.run':storageKey
+  const [shelf, save] = useState(()=>clip??readLocal(saveKey))
+  const [home, setHome] = useState(!clip)
   const [modal, open] = useState<Modal | null>(null)
-  const display = useDisplay()
+  const display = useDisplay(preview?'iselan.ep01.preview.display':candidate?'iselan.ep01.candidate.display':undefined)
   const [fromMenu, returnToMenu] = useState(false)
   const [replay, watch] = useState<Run>()
   const [offline, storageError] = useState(false)
@@ -117,6 +129,7 @@ export default function Theatre() {
   }
   function leave() {
     if (replay) { watch(undefined); open('album') }
+    else if (clip && preview?.select) preview.select()
     else { setHome(true); open(null) }
   }
   function showFilm(path: string[]) {
@@ -140,9 +153,10 @@ export default function Theatre() {
     if (!soundStarted.current) { listen(shelf.muted); soundStarted.current = true }
   }
   useEffect(() => {
-    try { localStorage.setItem(storageKey, JSON.stringify(shelf)) }
+    if (clip) return
+    try { localStorage.setItem(saveKey, JSON.stringify(shelf)) }
     catch { storageError(true) }
-  }, [shelf])
+  }, [shelf,saveKey,clip])
   const handleKey = useEffectEvent((e: KeyboardEvent) => {
     if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || modal || e.target instanceof HTMLInputElement) return
     activate()
@@ -191,13 +205,14 @@ export default function Theatre() {
       if (shelf.run) { setHome(false); bell() } else start()
     }}/> : <>
       {reading && !custom && <div className="panorama">
-        <Art id={art} className="mist"/><Art id={art} key={art} className="scene-art"/>
+        <Art id={art} className="mist"/><SceneArt art={art} path={run.path} page={run.page} paused={blocked} original={preview?.original}/>
       </div>}
       {phase !== 'curtain' && <header className={'bar ' + (reading ? '' : 'simple')}>
         <button className="glass menu-btn" aria-label="菜单" title="菜单" aria-describedby={reading?'current-location':undefined} onClick={()=>open('menu')}>
           <Icon name="menu"/>
           {reading && <span id="current-location" className="where">{locationName(run,sc)}</span>}
         </button>
+        {preview?.comparison}
         {reading && <nav className="glass tools" aria-label="行程">
           <button className="round route-btn" aria-label="路线" title="路线" onClick={() => open('route')}><Icon name="route"/></button>
           <button className="round" aria-label="随身手记" title="随身手记" onClick={() => open('notes')}><Icon name="record"/></button>
@@ -218,31 +233,41 @@ export default function Theatre() {
     </>}
     {offline && <div role="alert" className="storage-alert">浏览器无法自动保存，请在本机存档导出进度</div>}
     {modal && <Panel key={modal} type={modal} close={()=>open(null)} quiet={display.flags.includes('quiet')}
-      back={fromMenu && modal!=='menu' && modal!=='art' ? ()=>open('menu') : undefined}>
+      back={modal==='feedback'||modal==='share' ? ()=>open('display') :
+        fromMenu && modal!=='menu' && modal!=='art' ? ()=>open('menu') : undefined}>
       {modal === 'storage' && <Transfer shelf={shelf} load={s=>{save(s);setHome(false);watch(undefined);open(null)}}/>}
-      {modal === 'display' && <Display {...display}/>}
+      {modal === 'display' && <>
+        <Display {...display}/>
+        {!preview && <div className="publication-links">
+          {menuItem('share','share','分享灰港')}
+          {menuItem('feedback','letter','意见反馈')}
+        </div>}
+      </>}
+      {!preview && modal === 'share' && <Share/>}
+      {!preview && modal === 'feedback' && <Feedback/>}
       {modal === 'info' && <div className="prompt about">
         <h3>伊瑟兰 第一章《灰港》</h3>
-        <p>点画面翻页，到现场点物件。手记里能查证物、人物和对白。想换条路走，打开路线回到分岔处。</p>
-        <p>单人离线游玩，进度保存在这台设备的浏览器里。换设备前请导出存档。</p>
+        <p>点画面翻页，到了现场就点物件调查。打开手记，可以查物证、人物和对白。想试试别的选择，点「路线」回到分岔处。</p>
+        <p>一个人就能玩，全程可以离线。进度保存在当前浏览器里，换设备前请先导出存档。</p>
         <p>方向键翻页，数字键选择，Esc 打开菜单。</p>
-        <small>原创互动剧本。插画与配乐由 AI 辅助制作。</small>
+        <small>v{metadata.version} · 原创互动剧本。插画与配乐由 AI 辅助制作。</small>
       </div>}
       {modal === 'art' && <button className="original" aria-label="返回剧情" onClick={() => open(null)}><Art id={art}/></button>}
       {modal === 'menu' && <div className="menu">
-        {run && sc && <p className="resume">{acts[sc.act]}<small>{replay ? '回看中' : offline ? '未保存' : '已自动保存'}</small></p>}
+        {run && sc && <p className="resume">{acts[sc.act]}<small>{replay ? '回看中' : clip ? '片段试玩' : offline ? '未保存' : '已自动保存'}</small></p>}
         {run && <button className="row" onClick={toggle}><Icon name={shelf.muted?'silent':'sound'}/>{shelf.muted?'打开声音':'关闭声音'}</button>}
         {phase==='read' && menuItem('art','art','欣赏原画')}
-        {menuItem('display','display','阅读与显示')}
+        {menuItem('display','display',preview?'阅读与显示':'设置')}
         <Fullscreen/>
         {run && !replay && menuItem('album','album','灰港图鉴')}
-        {!replay && menuItem('storage','save','本机存档')}
+        {!clip && !replay && menuItem('storage','save','本机存档')}
         {!run && menuItem('info','info','关于本作')}
-        {shelf.run && !replay && menuItem('restart','start','重新开始')}
-        {run && <button className="row leave" onClick={leave}><Icon name={replay?'album':'home'}/>{replay?'返回图鉴':'返回封面'}</button>}
+        {!clip && shelf.run && !replay && menuItem('restart','start','重新开始')}
+        {preview?.select && <button className="row select-clip" onClick={preview.select}><Icon name="play"/>返回选段</button>}
+        {run && (!clip || replay) && <button className="row leave" onClick={leave}><Icon name={replay?'album':'home'}/>{replay?'返回图鉴':'返回封面'}</button>}
       </div>}
       {modal === 'restart' && <div className="prompt">
-        <p>从第六声钟重新出发，会替换当前进度。图鉴、结局和续章记录都会保留。</p>
+        <p>重新开始会替换这一轮的进度。已经收集的图鉴、结局和续章记录都会保留。</p>
         <button className="primary" onClick={start}>重新开始</button>
         <button className="text-link" onClick={() => open(null)}>保留进度</button>
       </div>}

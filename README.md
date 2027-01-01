@@ -10,11 +10,13 @@
 
 你带着两张船票独自靠岸。第二张票背后写着，只有你一个人来的话，去七灯酒馆，坐我们那张桌子。
 
-**[下载《灰港》1.1 单机完整版](https://github.com/Shiqi97118/dungeon/archive/refs/heads/play/ep01.zip)**
+**[下载《灰港》1.2.0 单机完整版](https://github.com/Shiqi97118/dungeon/archive/refs/heads/play/ep01.zip)**
 
 完整解压后，用浏览器打开 `EP01灰港.html`。请保留旁边的 `art` 和 `audio` 文件夹。全程可以断网，无需安装、账号或其他玩家。已有短版存档时，从封面选“开始完整版”进入新版。想先留住旧进度，可在封面右上角菜单的“本机存档”中导出文件。
 
-打开菜单里的「阅读与显示」，可以更换剧情字号、减少动态效果或降低透明度。电脑和手机沿用同一套剧情与存档。
+**1.2.0 更新了人物对白、物证和回访，也给关键场景加了新的表情和动作。** 封面右上角的「关于本作」可以查看版本。想接着上次的进度玩，请在旧版「本机存档」里导出，再在新版读入。
+
+在「设置」里可以更换剧情字号、减少动态效果或降低透明度，也可以分享本章的介绍页，或写下意见并复制保存。试玩版暂未开放邮件反馈。
 
 ### 这一章怎么玩
 
@@ -32,6 +34,8 @@
 目前可以独立玩完第一章。其余七章保留原有地区设定。灰港的选择会写进一份可保存的续章记录。早期的自由跑团、联机版本、八区原文和历史交接保留在[旧版归档](https://github.com/Shiqi97118/dungeon/tree/archive/grayport-classic-18c3f77)。
 
 ## 开发
+
+各章共用[叙事校读与公开发行验收](docs/叙事校读与公开发行验收.md)。公开版与独立校读候选的构建和存档说明见[灰港开发说明](EP01灰港/README.md)。
 
 主线包含源码与素材。[play/ep01](https://github.com/Shiqi97118/dungeon/tree/play/ep01) 只放离线游玩文件。[Codespaces 配置](.devcontainer/devcontainer.json) 在项目根目录，使用前可查阅 [GitHub 的用量说明](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces)。在已配置好的环境里，运行 `npm --prefix EP01灰港 run dev`，预览使用 5173 端口。
 

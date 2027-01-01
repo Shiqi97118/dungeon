@@ -147,7 +147,7 @@ button:not(:disabled):active { scale:.96; opacity:.78; transition-duration:.07s 
 .choices { margin-block:clamp(22px,5dvh,65px) auto; animation:settle .34s ease-out }
 .option-list { -webkit-backdrop-filter:var(--filter); backdrop-filter:var(--filter); display:flex; flex-direction:column; border-radius:22px; background:#e7eff512; overflow:hidden }
 .option {
-  width:100%; text-align:left; position:relative; justify-content:space-between; padding:1em 1.2em; font-size:var(--control);
+  width:100%; text-align:left; text-wrap:balance; position:relative; justify-content:space-between; padding:1em 1.2em; font-size:var(--control);
   line-height:1.5; font-weight:450; min-height:clamp(50px,7dvh,74px);
 }
 .option+.option::before,.row+.row::before { content:''; pointer-events:none; position:absolute; top:0; height:1px; left:1.2em; right:1.2em; background:var(--hair) }
@@ -222,6 +222,13 @@ button:not(:disabled):active { scale:.96; opacity:.78; transition-duration:.07s 
   .gain { margin-top:0 }
   .option { padding:.55em 1em; min-height:44px; font-size:.92rem }
   .deciding { --body:1rem }
+}
+/* On short screens let the story use the line, and share a row between the note and the next button. */
+@media (max-height:375px) and (min-aspect-ratio:11/10) {
+  .reader:not(.deciding) { width:46vw }
+  .line p .phrase,.line p .clause { white-space:normal }
+  .reader:has(> .advance.round) .gain { max-width:calc(100% - 54px); min-height:46px }
+  .line:has(.gain) + .advance.round { margin-top:-46px }
 }
 @media (max-width:370px) {
   :root { --edge:max(14px,env(safe-area-inset-left)) }

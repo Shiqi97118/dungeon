@@ -5,8 +5,10 @@ const { chromium } = require('playwright')
 
 async function verify() {
   const { plans, playRoute } = await import('./routes.mjs')
-  const { storageKey, emptyShelf, record, rewind, scene, proceed } = await import('../src/theatre/state.ts')
-  const url = pathToFileURL(process.argv[2] || 'dist/EP01灰港.html').href
+  const { storageKey: publishedKey, emptyShelf, record, rewind, scene, proceed } = await import('../src/theatre/state.ts')
+  const candidate=process.env.EP_TEST_FILE
+  const storageKey=candidate ? 'iselan.ep01.candidate.run' : publishedKey
+  const url = pathToFileURL(candidate || process.argv[2] || 'dist/EP01灰港.html').href
   const story = playRoute(plans.deal)
   const browser = await chromium.launch({ channel: 'chrome' })
   const failures = []

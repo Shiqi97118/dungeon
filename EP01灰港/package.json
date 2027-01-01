@@ -1,6 +1,6 @@
 {
   "name": "iselan-ep01",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22.13" },
@@ -9,6 +9,8 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "check": "tsc -p tsconfig.json",
     "build": "npm run check && vite build && node --experimental-strip-types tools/portable.mjs",
+    "rehearsal": "npm run check && node --experimental-strip-types tools/portable.mjs --rehearsal",
+    "candidate": "npm run check && node --experimental-strip-types tools/portable.mjs --candidate",
     "preview": "vite preview"
   },
   "dependencies": {
